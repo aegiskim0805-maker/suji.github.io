@@ -1,0 +1,592 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>오목 포트폴리오 - AI 게임</title>
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            padding: 20px;
+            padding-top: 40px;
+        }
+
+        .portfolio-container {
+            background: white;
+            border-radius: 15px;
+            padding: 40px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            max-width: 900px;
+            width: 100%;
+        }
+
+        .main-layout {
+            display: grid;
+            grid-template-columns: 1fr 300px;
+            gap: 30px;
+            align-items: start;
+        }
+
+        nav {
+            margin-bottom: 30px;
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        nav a {
+            text-decoration: none;
+            color: #667eea;
+            font-weight: 600;
+            transition: color 0.3s ease;
+            border-bottom: 2px solid transparent;
+            padding-bottom: 5px;
+        }
+
+        nav a:hover {
+            color: #764ba2;
+            border-bottom-color: #764ba2;
+        }
+
+        .mode-selector {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .mode-btn {
+            padding: 10px 20px;
+            border: 2px solid #667eea;
+            background: white;
+            color: #667eea;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .mode-btn.active {
+            background: #667eea;
+            color: white;
+        }
+
+        .mode-btn:hover {
+            background: #f0f4ff;
+        }
+
+        .mode-btn.active:hover {
+            background: #764ba2;
+            border-color: #764ba2;
+        }
+
+        .score-panel {
+            background: #f0f4ff;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+        }
+
+        .score-panel h3 {
+            color: #667eea;
+            margin-bottom: 15px;
+            font-size: 18px;
+        }
+
+        .score-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 0;
+            border-bottom: 1px solid #e0e0ff;
+        }
+
+        .score-item:last-child {
+            border-bottom: none;
+        }
+
+        .score-item-label {
+            color: #555;
+            font-weight: 500;
+        }
+
+        .score-item-value {
+            color: #667eea;
+            font-weight: bold;
+            font-size: 18px;
+        }
+
+        .game-records {
+            background: #f9f9f9;
+            padding: 20px;
+            border-radius: 10px;
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        .game-records h3 {
+            color: #333;
+            margin-bottom: 15px;
+            font-size: 16px;
+        }
+
+        .record-item {
+            background: white;
+            padding: 12px;
+            margin-bottom: 10px;
+            border-radius: 6px;
+            border-left: 4px solid #667eea;
+            font-size: 13px;
+            line-height: 1.5;
+        }
+
+        .record-item.draw {
+            border-left-color: #ffa500;
+        }
+
+        .record-item.ai-win {
+            border-left-color: #ff6b6b;
+        }
+
+        .record-item.player-win {
+            border-left-color: #51cf66;
+        }
+
+        .record-time {
+            color: #999;
+            font-size: 12px;
+        }
+
+        .clear-records-btn {
+            width: 100%;
+            padding: 8px;
+            background: #ff6b6b;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 12px;
+            margin-top: 10px;
+            transition: background 0.3s ease;
+        }
+
+        .clear-records-btn:hover {
+            background: #ff5252;
+        }
+
+        .game-status {
+            text-align: center;
+            font-size: 20px;
+            font-weight: bold;
+            margin-bottom: 30px;
+            padding: 15px;
+            background: #f0f4ff;
+            border-radius: 8px;
+            color: #333;
+            min-height: 50px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .board {
+            display: grid;
+            grid-template-columns: repeat(15, 40px);
+            gap: 1px;
+            margin: 30px auto;
+            background: #8b7355;
+            padding: 10px;
+            border-radius: 8px;
+            width: fit-content;
+        }
+
+        .cell {
+            width: 40px;
+            height: 40px;
+            background: #d4a574;
+            border: 1px solid #a0826d;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            transition: background 0.2s ease;
+            position: relative;
+        }
+
+        .cell:hover {
+            background: #e0b589;
+        }
+
+        .stone {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            position: absolute;
+        }
+
+        .stone.black {
+            background: radial-gradient(circle at 30% 30%, #555, #000);
+            box-shadow: inset -2px -2px 5px rgba(0, 0, 0, 0.5), 2px 2px 5px rgba(0, 0, 0, 0.3);
+        }
+
+        .stone.white {
+            background: radial-gradient(circle at 30% 30%, #fff, #ddd);
+            box-shadow: inset -2px -2px 5px rgba(0, 0, 0, 0.2), 2px 2px 5px rgba(0, 0, 0, 0.2);
+        }
+
+        .stone.last {
+            border: 2px solid #ff6b6b;
+        }
+
+        button {
+            display: block;
+            margin: 30px auto 0;
+            padding: 12px 30px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        @media (max-width: 600px) {
+            .portfolio-container {
+                padding: 20px;
+            }
+
+            .main-layout {
+                grid-template-columns: 1fr;
+            }
+
+            nav {
+                flex-direction: column;
+                gap: 10px;
+            }
+
+            nav a {
+                display: block;
+            }
+
+            .board {
+                grid-template-columns: repeat(15, 30px);
+            }
+
+            .cell {
+                width: 30px;
+                height: 30px;
+            }
+
+            .stone {
+                width: 24px;
+                height: 24px;
+            }
+
+            .game-records {
+                max-height: 300px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useEffect } = React;
+
+        const SIZE = 15;
+        const DIFFICULTY = {
+            EASY: 'easy',
+            NORMAL: 'normal',
+            HARD: 'hard'
+        };
+
+        const GomokuPortfolio = () => {
+            const [board, setBoard] = useState(Array(SIZE).fill(null).map(() => Array(SIZE).fill(null)));
+            const [isBlackTurn, setIsBlackTurn] = useState(true);
+            const [winner, setWinner] = useState(null);
+            const [lastMove, setLastMove] = useState(null);
+            const [gameMode, setGameMode] = useState('pvp'); // 'pvp' or 'ai'
+            const [difficulty, setDifficulty] = useState(DIFFICULTY.NORMAL);
+            const [gameRecords, setGameRecords] = useState(() => {
+                const saved = localStorage.getItem('gomokuRecords');
+                return saved ? JSON.parse(saved) : [];
+            });
+            const [stats, setStats] = useState(() => {
+                const saved = localStorage.getItem('gomokuStats');
+                return saved ? JSON.parse(saved) : { playerWins: 0, aiWins: 0, draws: 0 };
+            });
+
+            // 승리 판별
+            const checkWinner = (row, col, color, currentBoard) => {
+                const directions = [
+                    [[0, 1], [0, -1]],
+                    [[1, 0], [-1, 0]],
+                    [[1, 1], [-1, -1]],
+                    [[1, -1], [-1, 1]]
+                ];
+                return directions.some(dir => {
+                    let count = 1;
+                    dir.forEach(([dr, dc]) => {
+                        let nr = row + dr, nc = col + dc;
+                        while (nr >= 0 && nr < SIZE && nc >= 0 && nc < SIZE && currentBoard[nr][nc] === color) {
+                            count++; nr += dr; nc += dc;
+                        }
+                    });
+                    return count >= 5;
+                });
+            };
+
+            // AI의 최적 수 찾기
+            const findBestMove = (currentBoard, aiColor, playerColor) => {
+                const getScore = (r, c, color, b) => {
+                    let score = 0;
+                    const directions = [
+                        [[0, 1], [0, -1]], [[1, 0], [-1, 0]],
+                        [[1, 1], [-1, -1]], [[1, -1], [-1, 1]]
+                    ];
+
+                    directions.forEach(([d1, d2]) => {
+                        let count = 0, blocked = 0;
+                        [[d1], [d2]].forEach(([dr, dc]) => {
+                            for (let i = 1; i < 5; i++) {
+                                const nr = r + dr * i, nc = c + dc * i;
+                                if (nr < 0 || nr >= SIZE || nc < 0 || nc >= SIZE) {
+                                    blocked++; break;
+                                }
+                                if (b[nr][nc] === color) count++;
+                                else if (b[nr][nc] !== null) {
+                                    blocked++; break;
+                                }
+                            }
+                        });
+                        score += (5 - blocked) * count;
+                    });
+                    return score;
+                };
+
+                let bestScore = -1, bestMove = null;
+                const isEmpty = (r, c) => !currentBoard[r][c];
+
+                for (let r = 0; r < SIZE; r++) {
+                    for (let c = 0; c < SIZE; c++) {
+                        if (!isEmpty(r, c)) continue;
+
+                        let score = getScore(r, c, aiColor, currentBoard) * 10 + getScore(r, c, playerColor, currentBoard);
+
+                        if (difficulty === DIFFICULTY.EASY) score = Math.random() * 100;
+                        else if (difficulty === DIFFICULTY.HARD) score += Math.random() * 5;
+
+                        if (score > bestScore) {
+                            bestScore = score;
+                            bestMove = [r, c];
+                        }
+                    }
+                }
+                return bestMove || [Math.floor(SIZE / 2), Math.floor(SIZE / 2)];
+            };
+
+            // 게임 기록 저장
+            const saveGameRecord = (result, playerColor) => {
+                const record = {
+                    date: new Date().toLocaleString('ko-KR'),
+                    mode: gameMode,
+                    result: result,
+                    playerColor: playerColor,
+                    timestamp: Date.now()
+                };
+                const newRecords = [record, ...gameRecords].slice(0, 20);
+                setGameRecords(newRecords);
+                localStorage.setItem('gomokuRecords', JSON.stringify(newRecords));
+            };
+
+            // 통계 업데이트
+            const updateStats = (result) => {
+                const newStats = { ...stats };
+                if (result === 'playerWin') newStats.playerWins++;
+                else if (result === 'aiWin') newStats.aiWins++;
+                else if (result === 'draw') newStats.draws++;
+                setStats(newStats);
+                localStorage.setItem('gomokuStats', JSON.stringify(newStats));
+            };
+
+            // AI 턴 처리
+            useEffect(() => {
+                if (gameMode !== 'ai' || isBlackTurn || winner) return;
+
+                const timer = setTimeout(() => {
+                    const [r, c] = findBestMove(board, 'W', 'B');
+                    if (board[r][c]) return;
+
+                    const newBoard = board.map(row => [...row]);
+                    newBoard[r][c] = 'W';
+                    setBoard(newBoard);
+                    setLastMove({ r, c });
+
+                    if (checkWinner(r, c, 'W', newBoard)) {
+                        setWinner('W');
+                        saveGameRecord('aiWin', 'B');
+                        updateStats('aiWin');
+                    } else if (newBoard.flat().every(cell => cell !== null)) {
+                        setWinner('Draw');
+                        saveGameRecord('draw', 'B');
+                        updateStats('draw');
+                    } else {
+                        setIsBlackTurn(true);
+                    }
+                }, 500);
+
+                return () => clearTimeout(timer);
+            }, [board, isBlackTurn, winner, gameMode]);
+
+            const handleClick = (r, c) => {
+                if (board[r][c] || winner) return;
+                if (gameMode === 'ai' && !isBlackTurn) return;
+
+                const newBoard = board.map(row => [...row]);
+                const color = isBlackTurn ? 'B' : 'W';
+                newBoard[r][c] = color;
+
+                setBoard(newBoard);
+                setLastMove({ r, c });
+
+                if (checkWinner(r, c, color, newBoard)) {
+                    setWinner(color);
+                    if (gameMode === 'pvp') {
+                        saveGameRecord('playerWin', color);
+                    } else {
+                        saveGameRecord('playerWin', 'B');
+                        updateStats('playerWin');
+                    }
+                } else if (newBoard.flat().every(cell => cell !== null)) {
+                    setWinner('Draw');
+                    saveGameRecord('draw', color);
+                    if (gameMode === 'ai') updateStats('draw');
+                } else {
+                    setIsBlackTurn(!isBlackTurn);
+                }
+            };
+
+            const handleReset = () => {
+                setBoard(Array(SIZE).fill(null).map(() => Array(SIZE).fill(null)));
+                setIsBlackTurn(true);
+                setWinner(null);
+                setLastMove(null);
+            };
+
+            const handleModeChange = (mode) => {
+                setGameMode(mode);
+                handleReset();
+            };
+
+            const clearRecords = () => {
+                setGameRecords([]);
+                setStats({ playerWins: 0, aiWins: 0, draws: 0 });
+                localStorage.removeItem('gomokuRecords');
+                localStorage.removeItem('gomokuStats');
+            };
+
+            return (
+                <div className="portfolio-container">
+                    <nav>
+                        <a href="#about">About Me</a>
+                        <a href="https://github.com/your-id/gomoku" target="_blank" rel="noreferrer">GitHub</a>
+                        <a href="#tech-stack">Tech Stack</a>
+                    </nav>
+
+                    <div className="main-layout">
+                        <div>
+                            <div className="mode-selector">
+                                <button className={`mode-btn ${gameMode === 'pvp' ? 'active' : ''}`} onClick={() => handleModeChange('pvp')}>
+                                    PvP (1vs1)
+                                </button>
+                                <button className={`mode-btn ${gameMode === 'ai' ? 'active' : ''}`} onClick={() => handleModeChange('ai')}>
+                                    AI (난이도: {difficulty.toUpperCase()})
+                                </button>
+                                {gameMode === 'ai' && (
+                                    <select value={difficulty} onChange={(e) => setDifficulty(e.target.value)} style={{ padding: '10px', borderRadius: '6px', border: '2px solid #667eea' }}>
+                                        <option value={DIFFICULTY.EASY}>쉬움</option>
+                                        <option value={DIFFICULTY.NORMAL}>보통</option>
+                                        <option value={DIFFICULTY.HARD}>어려움</option>
+                                    </select>
+                                )}
+                            </div>
+
+                            <div className="game-status">
+                                {winner === 'Draw' ? "무승부입니다! 🤝" :
+                                    winner ? (gameMode === 'ai' ? (winner === 'B' ? "🎉 당신이 승리했습니다!" : "AI가 승리했습니다!") : `🎉 승리: ${winner === 'B' ? '흑' : '백'}!`) :
+                                    `차례: ${isBlackTurn ? '흑 (●)' : '백 (○)'}`}
+                            </div>
+
+                            <div className="board">
+                                {board.map((row, r) => row.map((col, c) => (
+                                    <div key={`${r}-${c}`} onClick={() => handleClick(r, c)} className="cell">
+                                        {col && <div className={`stone ${col === 'B' ? 'black' : 'white'} ${lastMove?.r === r && lastMove?.c === c ? 'last' : ''}`} />}
+                                    </div>
+                                )))}
+                            </div>
+
+                            <button onClick={handleReset}>다시 시작</button>
+                        </div>
+
+                        <div>
+                            <div className="score-panel">
+                                <h3>📊 전적</h3>
+                                <div className="score-item">
+                                    <span className="score-item-label">승리</span>
+                                    <span className="score-item-value">{stats.playerWins}</span>
+                                </div>
+                                <div className="score-item">
+                                    <span className="score-item-label">{gameMode === 'ai' ? 'AI패배' : '패배'}</span>
+                                    <span className="score-item-value">{stats.aiWins}</span>
+                                </div>
+                                <div className="score-item">
+                                    <span className="score-item-label">무승부</span>
+                                    <span className="score-item-value">{stats.draws}</span>
+                                </div>
+                            </div>
+
+                            <div className="game-records">
+                                <h3>📜 게임 기록</h3>
+                                {gameRecords.length === 0 ? <p style={{ color: '#999', fontSize: '12px' }}>아직 게임 기록이 없습니다.</p> : gameRecords.map((record, idx) => (
+                                    <div key={idx} className={`record-item ${record.result === 'draw' ? 'draw' : record.result === 'playerWin' ? 'player-win' : 'ai-win'}`}>
+                                        <div>{record.result === 'playerWin' ? '✅ 승리' : record.result === 'draw' ? '⭐ 무승부' : '❌ 패배'}</div>
+                                        <div className="record-time">{record.date}</div>
+                                    </div>
+                                ))}
+                                <button className="clear-records-btn" onClick={clearRecords}>기록 초기화</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            );
+        };
+
+        ReactDOM.render(<GomokuPortfolio />, document.getElementById('root'));
+    </script>
+</body>
+</html>
